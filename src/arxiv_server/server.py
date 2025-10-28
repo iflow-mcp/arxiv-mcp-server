@@ -249,17 +249,19 @@ async def search_arxiv(ctx: Context, all_fields: Optional[str]=None, title: Opti
         abstract = format_text(abstract)
         prefixed_params.append(f'abs:{abstract}')
     # Construct search query
+    if not prefixed_params:
+        return "No search parameters provided."
     search_query = " AND ".join(prefixed_params)
+    url = f"{ARXIV_API_BASE}/query"
     params = {
         "search_query": search_query,
         "start": start,
-        "max_results": 10
+        "max_results": 25
     }
-    await ctx.info("Calling the API")
-    response = await make_api_call(f"{ARXIV_API_BASE}/query", params=params)
-    if response is None:
+    data = await make_api_call(url, params=params)
+    if data is None:
         return "Unable to retrieve data from arXiv.org."
-    feed = feedparser.parse(response)
+    feed = feedparser.parse(data)
     error_msg = (
         "Unable to extract information for your query. "
         "This issue may stem from an incorrect search query."
